@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SalaKey icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4338CA" />
+      <stop offset="55%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.15" r="0.9">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#glow)" />
+  <rect x="10" y="10" width="492" height="492" rx="104" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6" />
+  <!-- Key bow -->
+  <circle cx="242" cy="192" r="82" fill="#FFFFFF" />
+  <circle cx="242" cy="192" r="36" fill="#2DD4BF" />
+  <!-- Key shaft and teeth -->
+  <rect x="216" y="236" width="52" height="166" rx="22" fill="#FFFFFF" />
+  <rect x="268" y="318" width="54" height="30" rx="10" fill="#FFFFFF" />
+  <rect x="268" y="366" width="42" height="30" rx="10" fill="#FFFFFF" />
+</svg>
