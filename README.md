@@ -1,27 +1,139 @@
 # SalaKey
 
-A modern, open-source cryptography toolkit at **[salakey.saunyamabt.dev](https://salakey.saunyamabt.dev)**. “Sala” is Finnish for *secret*.
+**Modern & Classic Cryptography Tool** — [salakey.saunyamabt.dev](https://salakey.saunyamabt.dev)
 
-Encrypt and decrypt messages, compute hashes and HMACs, encode/decode text, and explore classical cryptanalysis — all in one responsive Next.js app with light and dark themes.
+> “Sala” is Finnish for *secret*.
+
+SalaKey is an open-source, browser-based cryptography workbench. Encrypt and decrypt messages, compute hashes and HMACs, encode/decode text, and practice classical cryptanalysis — all in one responsive app with light and dark themes. Modern algorithms run server-side with Node.js `node:crypto`; the frequency-analysis workbench runs entirely in the browser.
+
+**At a glance**
+
+| | |
+| --- | --- |
+| Live site | https://salakey.saunyamabt.dev |
+| Source | https://github.com/blessedsaunyama/sala-key |
+| Host | Vercel (push to `main` → automatic redeploy) |
+| Stack | Next.js 16.5.3 (App Router) · React 19.3.1 · TypeScript · Tailwind CSS 3 · shadcn/ui |
+| Author | [Blessed T Saunyama](https://saunyamabt.dev) |
+
+---
+
+## Contents
+
+- [Pages](#pages)
+- [Features](#features)
+- [Supported algorithms](#supported-algorithms)
+- [The `SKG1` envelope format](#the-skg1-envelope-format)
+- [Cryptanalysis workbench](#cryptanalysis-workbench)
+- [Security model](#security-model)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [Regenerating icons](#regenerating-icons)
+- [Agent guides](#agent-guides)
+- [Author](#author)
+
+---
+
+## Pages
+
+| Route | What it does |
+| --- | --- |
+| `/` | Main workbench: **Cipher**, **Hash**, and **Encode** tabs, with algorithm descriptions, security badges, verified samples, and copy/download/swap actions. |
+| `/analysis` | Client-side cryptanalysis: frequency chart, Index of Coincidence, chi-squared, periodic IC, Kasiski examination, and Caesar shift ranking. |
+| `/learn` | Primer on hashing, authenticated encryption, HMAC, key derivation, classical ciphers, and encodings, with deep links that prefill the tool. |
+
+Deep links work too, e.g. `/?tab=cipher&algo=aes-gcm&text=...` and `/analysis?text=...`.
+
+---
 
 ## Features
 
-- **Authenticated encryption (recommended):** AES-256-GCM with a passphrase-derived key (PBKDF2-HMAC-SHA256, 600,000 iterations), fresh 16-byte salt, fresh 12-byte IV and a 16-byte authentication tag, packed into a self-contained Base64 `SKG1` envelope.
-- **Legacy OpenSSL / CryptoJS AES-CBC:** interoperable with `U2FsdGVkX1…` ciphertexts; decryption auto-detects both `SKG1` and `Salted__` formats.
-- **Classical ciphers:** fixed Vigenère (A–Z keyword, letters advance the key, punctuation preserved) and Caesar / ROT13.
-- **Hashing & verification:** SHA-224/256/384/512, **FIPS 202 SHA3-256/512** (native Node.js, not Keccak), RIPEMD-160, SHA-1, MD5; hex or Base64 output; optional HMAC; constant-time digest verification and clear warnings for broken algorithms.
+- **Authenticated encryption (recommended):** AES-256-GCM with a passphrase-derived key (PBKDF2-HMAC-SHA256, 600,000 iterations), fresh random salt and IV, and a 16-byte authentication tag, packed into a self-contained Base64 `SKG1` envelope.
+- **Legacy OpenSSL / CryptoJS compatibility:** decrypts `U2FsdGVkX1…` / `Salted__` AES-CBC ciphertexts and auto-detects both formats on decrypt.
+- **Classical ciphers:** fixed Vigenère (A–Z keyword only; only letters are shifted and only letters advance the key) and Caesar / ROT13.
+- **Hashing & verification:** SHA-2, **FIPS 202 SHA-3** (via Node, not Keccak), RIPEMD-160, SHA-1 and MD5; hex or Base64 output; optional HMAC; constant-time digest verification with hex/Base64 input.
 - **Encodings:** Base64, Base64URL and Hex with strict UTF-8 decoding.
-- **Frequency Analysis workbench (`/analysis`):** client-side letter frequencies, Index of Coincidence, chi-squared, periodic IC, Kasiski examination and Caesar shift ranking, with chart and sample ciphertexts.
-- **Learn page (`/learn`):** primer on hashing, authenticated encryption, HMAC, key derivation, classical ciphers and encodings, with deep links that prefill the tool.
-- **SEO & PWA:** Next.js metadata routes (`sitemap.ts`, `robots.ts`, `manifest.ts`), OpenGraph card, custom SVG/PNG/ICO brand mark, canonical URLs and JSON-LD.
+- **Helpful UX:** security status badges, per-algorithm guidance and warnings, show/hide and random key generation, Caesar slider with presets, sample payloads, live character and UTF-8 byte counts, `Ctrl`/`⌘` + `Enter` submit, copy/download/swap results, skip link, keyboard-accessible controls, and 404/error/loading states.
+- **SEO & PWA:** Next.js metadata routes (`sitemap.ts`, `robots.ts`, `manifest.ts`), OpenGraph card, JSON-LD `WebApplication`, canonical URLs, and a custom SVG/PNG/ICO brand mark.
 
-## Tech Stack
+---
 
-[Next.js 16.5.3](https://nextjs.org/) (App Router) · [React 19.3.1](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Tailwind CSS](https://tailwindcss.com/) · [shadcn/ui](https://ui.shadcn.com/) (Radix primitives) · [Recharts](https://recharts.org/) · [Lucide](https://lucide.dev/) · `node:crypto` + [CryptoJS](https://github.com/brix/crypto-js) for legacy CBC only · [Zod](https://zod.dev/).
+## Supported algorithms
 
-## Getting Started
+### Ciphers
 
-Requires Node.js 20.9+ (Next.js 16).
+| Algorithm | Status | Notes |
+| --- | --- | --- |
+| AES-256-GCM (`SKG1`) | ✅ Recommended | Authenticated encryption; tamper/wrong-password detection; PBKDF2-HMAC-SHA256, 600,000 iterations. |
+| AES-256-CBC (OpenSSL / CryptoJS) | ⚠️ Legacy | Interoperable with `U2FsdGVkX1…`; no authentication tag, legacy MD5-based derivation. |
+| Vigenère | 📜 Historical | A–Z keyword; preserves punctuation and case. Educational only. |
+| Caesar / ROT13 | 📜 Historical | Shift 1–25; preserves case and punctuation. Educational only. |
+
+### Hashes (plain or HMAC, hex or Base64 output)
+
+| Hash | Status | Notes |
+| --- | --- | --- |
+| SHA-224, SHA-256, SHA-384, SHA-512 | ✅ Recommended | SHA-2 family; general-purpose integrity and signatures. |
+| SHA3-256, SHA3-512 | ✅ Recommended | FIPS 202 SHA-3 from `node:crypto` (CryptoJS's `SHA3` is original Keccak, not FIPS 202). |
+| RIPEMD-160 | ⚠️ Legacy | Alternative design, mostly legacy protocols. |
+| SHA-1 | ❌ Broken | Practical collision attacks (SHAttered). Legacy compatibility only. |
+| MD5 | ❌ Broken | Trivially collidable; non-adversarial checksums only. |
+
+Verification vector: `SHA3-256("Hello World") = e167f68d6563d75bb25f3aa49c29ef612d41352dc00606de7cbd630bb2665f51`.
+
+### Encodings
+
+| Encoding | Notes |
+| --- | --- |
+| Base64 | RFC 4648 standard; encoding is **not** encryption. |
+| Base64URL | URL/filename-safe (`-`, `_`, unpadded). |
+| Hex | Lowercase UTF-8 byte pairs; whitespace ignored on decode. |
+
+---
+
+## The `SKG1` envelope format
+
+`SKG1` ciphertext is Base64 of a self-contained binary envelope:
+
+```
+"SKG1" (4 bytes) │ PBKDF2 iterations (4 bytes, unsigned big-endian)
+                 │ salt (16 bytes) │ IV (12 bytes) │ GCM auth tag (16 bytes)
+                 │ ciphertext (UTF-8 plaintext encrypted with AES-256-GCM)
+```
+
+- **Key derivation:** `pbkdf2Sync(passphraseUtf8, salt, iterations, 32, 'sha256')`, default `600_000` iterations (OWASP 2023); decryption accepts `10_000 … 5_000_000` so older envelopes stay readable if the default changes.
+- **Integrity:** `createDecipheriv('aes-256-gcm', …).setAuthTag(tag).final()` rejects wrong passphrases and tampered ciphertexts.
+- **Decryption:** accepts `SKG1` or legacy `Salted__` (OpenSSL) prefixes, tolerates whitespace in Base64, and requires strict UTF-8 output.
+
+---
+
+## Cryptanalysis workbench
+
+The `/analysis` page never sends text to the server. It computes:
+
+- Letter frequency counts and percentages, with a chart comparing against English frequencies (percentage vs raw count toggle) and an expandable frequency table.
+- **Index of Coincidence** (IC) and **chi-squared** against English letter frequencies.
+- **Periodic IC** for key-length clues (1–20).
+- **Kasiski examination** for repeated substrings and likely keyword periods.
+- **Caesar shift ranking** with a one-click link to try a suggested shift in the cipher tool.
+
+Sample ciphertexts are included in `src/lib/samples.ts`.
+
+---
+
+## Security model
+
+- Every crypto operation goes through a single Next.js Server Action, `runCryptoTool` in `src/app/actions.ts`, validated with `cryptoRequestSchema` (`src/lib/crypto-shared.ts`). Server Actions are public POST endpoints, so all inputs are validated, with a **250,000-character** text limit and **2,000-character** key limit; errors return structured `CryptoResponse` objects rather than throwing.
+- Inputs are never stored. `/analysis` runs entirely in the browser.
+- Security headers and a Content-Security-Policy are configured in `next.config.ts`; TypeScript build errors are not ignored (`ignoreBuildErrors: false`).
+- `SKG1` is a single-message envelope for an educational/practical tool — not a replacement for vetted production protocols (TLS, Argon2id, libsodium, TOTP/WebAuthn). Don't use legacy CBC, SHA-1 or MD5 for real secrets.
+
+---
+
+## Getting started
+
+Requires **Node.js 20.9+** (Next.js 16).
 
 ```bash
 git clone https://github.com/blessedsaunyama/sala-key.git
@@ -35,17 +147,62 @@ Open [http://localhost:9002](http://localhost:9002).
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run build       # next build
+npm run start       # serve the production build
 ```
+
+Keep `package.json` and `package-lock.json` in sync: Vercel installs with `npm ci`, which fails on lockfile drift.
+
+---
+
+## Project structure
+
+| Path | Role |
+| --- | --- |
+| `src/app/actions.ts` | `runCryptoTool` — the single `'use server'` action for cipher, hash/HMAC and encoding operations. |
+| `src/lib/crypto-shared.ts` | Zod request schema, limits, algorithm metadata, shared response types (client-safe). |
+| `src/lib/analysis.ts` | Pure browser-safe cryptanalysis helpers (IC, chi-squared, Kasiski, periodic IC, Caesar ranking). |
+| `src/lib/samples.ts` | Verified ciphertext/plaintext/key examples shared across pages. |
+| `src/lib/site.ts` | Canonical `SITE_URL`, `SITE_NAME`, developer and GitHub constants. |
+| `src/components/CipherForm.tsx` | Controlled UI for cipher/hash/encode tabs; calls `runCryptoTool` directly. |
+| `src/components/AnalysisTool.tsx` | Client-only frequency analysis workbench (`?text=` prefill). |
+| `src/components/CopyButton.tsx` | Clipboard copy with transient feedback. |
+| `src/app/page.tsx` | Home: hero, JSON-LD `WebApplication`, `<CipherForm />`. |
+| `src/app/analysis/page.tsx`, `src/app/learn/page.tsx` | Secondary routes with their own metadata. |
+| `src/app/layout.tsx` | Root metadata, OG/Twitter cards, skip link, fonts, ThemeProvider, Header/Footer. |
+| `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `manifest.ts`, `robots.ts`, `sitemap.ts` | Next.js file-convention metadata routes. |
+| `src/app/globals.css`, `tailwind.config.ts` | HSL color tokens and Tailwind theme. |
+| `scripts/generate-icons.py` | Regenerates raster icons and `public/og-image.png` from the geometry of `icon.svg`. |
+| `next.config.ts` | Security headers/CSP, `typescript.ignoreBuildErrors: false`. |
+
+`apphosting.yaml` and `.idx/` are leftover Firebase/IDX workspace config; **Vercel is the active host**.
+
+---
 
 ## Deployment
 
-Hosted on **Vercel**: pushing to `main` on `https://github.com/blessedsaunyama/sala-key.git` automatically redeploys the live site at `https://salakey.saunyamabt.dev`. There is also a Firebase App Hosting `apphosting.yaml` in the repository, but Vercel is the active host.
+Hosted on **Vercel**. Pushing to `main` on `https://github.com/blessedsaunyama/sala-key.git` automatically builds and redeploys https://salakey.saunyamabt.dev.
 
-## Security Notes
+Next.js is pinned to a patched 16.x release: Vercel blocks deployments containing versions vulnerable to [CVE-2025-66478](https://nextjs.org/blog/CVE-2025-66478).
 
-- All crypto runs in a Next.js Server Action (`src/app/actions.ts`) with Zod input validation and size limits (250,000 characters for text, 2,000 for keys); server actions are public POST endpoints, so never trust their payloads.
-- Inputs are never stored. The Frequency Analysis page runs entirely in the browser.
-- `SKG1` is a custom envelope format for a single-message educational/practical tool, not a replacement for vetted production protocols (TLS, Argon2id, libsodium, TOTP/WebAuthn).
+---
+
+## Regenerating icons
+
+The brand mark is an indigo→violet gradient rounded square with a white key and teal center hole. `src/app/icon.svg` is the source of truth; to regenerate the PNG/ICO set and OpenGraph card:
+
+```bash
+python scripts/generate-icons.py   # requires Pillow
+```
+
+Do not duplicate metadata/icon files between `public/` and `src/app/` — Next.js file conventions own `/icon.svg`, `/favicon.ico`, `/apple-icon.png`, `/sitemap.xml`, `/robots.txt`, and `/manifest.webmanifest`.
+
+---
+
+## Agent guides
+
+Coding agents should start with [`AGENTS.md`](AGENTS.md), referenced by `CLAUDE.md`, `.github/copilot-instructions.md`, and `.cursor/rules/salakey.mdc`. It documents invariants, the `SKG1` specification, styling tokens, and the Vercel workflow.
+
+---
 
 ## Author
 
