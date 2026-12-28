@@ -17,11 +17,11 @@ Encrypt and decrypt messages, compute hashes and HMACs, encode/decode text, and 
 
 ## Tech Stack
 
-[Next.js 15.3.3](https://nextjs.org/) (App Router) · [React 18.3.1](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Tailwind CSS](https://tailwindcss.com/) · [shadcn/ui](https://ui.shadcn.com/) (Radix primitives) · [Recharts](https://recharts.org/) · [Lucide](https://lucide.dev/) · `node:crypto` + [CryptoJS](https://github.com/brix/crypto-js) for legacy CBC only · [Zod](https://zod.dev/).
+[Next.js 16.5.3](https://nextjs.org/) (App Router) · [React 19.3.1](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Tailwind CSS](https://tailwindcss.com/) · [shadcn/ui](https://ui.shadcn.com/) (Radix primitives) · [Recharts](https://recharts.org/) · [Lucide](https://lucide.dev/) · `node:crypto` + [CryptoJS](https://github.com/brix/crypto-js) for legacy CBC only · [Zod](https://zod.dev/).
 
 ## Getting Started
 
-Requires Node.js 20+.
+Requires Node.js 20.9+ (Next.js 16).
 
 ```bash
 git clone https://github.com/blessedsaunyama/sala-key.git

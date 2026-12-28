@@ -7,7 +7,7 @@ Canonical instructions for coding agents working on this repository. Short point
 - **Live site:** https://salakey.saunyamabt.dev
 - **Repo:** https://github.com/blessedsaunyama/sala-key.git (`main`)
 - **Hosting:** **Vercel** — pushing to `main` automatically redeploys the live site. (`apphosting.yaml` and `.idx/dev.nix` are leftover Firebase/IDX config; Vercel is the active host.)
-- **Stack:** Next.js 15.3.3 App Router, **React 18.3.1** (important!), TypeScript strict, Tailwind CSS 3, shadcn/ui (Radix), Recharts, Lucide, Zod 3, `node:crypto` + CryptoJS (legacy CBC only).
+- **Stack:** Next.js 16.5.3 App Router, **React 19.3.1** (Node ≥ 20.9 required), TypeScript strict, Tailwind CSS 3, shadcn/ui (Radix), Recharts, Lucide, Zod 3, `node:crypto` + CryptoJS (legacy CBC only). Next.js is pinned to a patched 16.x release because Vercel blocks deployments on versions vulnerable to CVE-2025-66478.
 - **Author:** Blessed T Saunyama (https://saunyamabt.dev). “Sala” is Finnish for *secret*.
 
 ## Layout
@@ -19,7 +19,7 @@ Canonical instructions for coding agents working on this repository. Short point
 | `src/lib/analysis.ts` | Pure browser-safe cryptanalysis helpers (IC, chi-squared, Kasiski, periodic IC, Caesar ranking). |
 | `src/lib/samples.ts` | Verified ciphertext/plaintext/key examples shared across UI pages. |
 | `src/lib/site.ts` | Canonical `SITE_URL`, `SITE_NAME`, developer/GitHub constants. |
-| `src/components/CipherForm.tsx` | Controlled React 18-safe UI for cipher/hash/encode tabs; calls `runCryptoTool` directly. |
+| `src/components/CipherForm.tsx` | Controlled UI for cipher/hash/encode tabs; calls `runCryptoTool` directly. |
 | `src/components/AnalysisTool.tsx` | Client-only frequency analysis workbench (URL prefill via `?text=`). |
 | `src/components/CopyButton.tsx` | Clipboard copy with transient feedback. |
 | `src/app/page.tsx` | Home: hero, JSON-LD `WebApplication`, `<CipherForm />`. |
@@ -31,7 +31,7 @@ Canonical instructions for coding agents working on this repository. Short point
 
 ## Critical invariants (do not break these)
 
-1. **React 18.3.1 — no React 19 hooks.** `useActionState` does **not** exist in `react` 18.3.1 (it broke the live form). Use controlled state + `startTransition`/async handlers calling `runCryptoTool` directly, or `react-dom`'s `useFormState` if a form-state API is truly needed. Never import `useActionState` from `react` without upgrading React and `react-dom` together.
+1. **React 19.3.1 with controlled server-action state.** `CipherForm` intentionally uses controlled state + async handlers calling `runCryptoTool` directly (it originally broke on React 18 because it imported React-19-only `useActionState`). Keep this pattern or upgrade `react` and `react-dom` together with `next`; Next.js 16 requires Node ≥ 20.9. Import `ThemeProviderProps` from `next-themes` directly (v0.4.6 no longer exports `next-themes/dist/types`).
 2. **Server Actions are public POST endpoints.** Always validate input with `cryptoRequestSchema` in `src/app/actions.ts`, enforce `MAX_INPUT_CHARS` (250,000) and key length (2,000), and return structured `CryptoResponse` errors instead of throwing.
 3. **Do not duplicate metadata files across `public/` and `src/app/`.** Next.js uses file conventions for `/icon.svg`, `/favicon.ico`, `/apple-icon.png`, `/sitemap.xml`, `/robots.txt`, `/site.webmanifest`, `/manifest.webmanifest`. Having both `public/robots.txt` and `src/app/robots.ts` (or `public/favicon.ico` and `src/app/favicon.ico`) causes route conflicts. Keep canonical URL constants in `src/lib/site.ts` — never hardcode `ciphersafe.saunyamabt.dev`.
 4. **Modern crypto belongs in `node:crypto`.** `serverExternalPackages`/Node runtime is required for `node:crypto` in server actions; keep `src/lib/analysis.ts` and client components free of `node:*` imports. CryptoJS is kept **only** for OpenSSL/CryptoJS AES-CBC (`U2FsdGVkX1…`) compatibility. CryptoJS's `SHA3` is original Keccak, **not** FIPS 202 SHA3 — use Node `sha3-256` / `sha3-512` (verified vector: `SHA3-256("Hello World") = e167f68d6563d75bb25f3aa49c29ef612d41352dc00606de7cbd630bb2665f51`).

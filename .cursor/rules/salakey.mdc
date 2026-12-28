@@ -9,7 +9,7 @@ alwaysApply: true
 Read and follow [AGENTS.md](../../AGENTS.md) as the canonical project guide.
 
 Critical rules:
-1. React is 18.3.1 — do not use `useActionState` from `react`.
+1. React is 19.3.1 with Next.js 16.5.3 (Node ≥ 20.9). `CipherForm` uses controlled state; do not switch to `useActionState` without deliberate testing.
 2. Keep all server crypto in `src/app/actions.ts` behind `cryptoRequestSchema` validation; modern crypto uses `node:crypto`, CryptoJS only for legacy OpenSSL AES-CBC.
 3. Never duplicate metadata/icon files between `public/` and `src/app/`; use `src/lib/site.ts` for canonical URLs.
 4. Keep `package.json` and `package-lock.json` in sync (Vercel uses `npm ci`), and run `npm run typecheck` (not `npm run build` or tests) before pushing to `main`.
