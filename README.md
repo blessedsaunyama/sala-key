@@ -4,7 +4,7 @@
 
 > “Sala” is Finnish for *secret*.
 
-SalaKey is an open-source, browser-based cryptography workbench. Encrypt and decrypt messages, compute hashes and HMACs, encode/decode text, and practice classical cryptanalysis — all in one responsive app with light and dark themes. Modern algorithms run server-side with Node.js `node:crypto`; the frequency-analysis workbench runs entirely in the browser.
+SalaKey is an open-source, browser-based cryptography workbench **and interactive learning platform**. Encrypt and decrypt messages, compute hashes and HMACs, encode/decode text, practice classical cryptanalysis, and work through eight animated step-by-step lessons — all in one responsive app with light and dark themes. Modern algorithms run server-side with Node.js `node:crypto`; the frequency-analysis workbench, lesson visualizers and quizzes run in the browser.
 
 **At a glance**
 
@@ -25,6 +25,7 @@ SalaKey is an open-source, browser-based cryptography workbench. Encrypt and dec
 - [Supported algorithms](#supported-algorithms)
 - [The `SKG1` envelope format](#the-skg1-envelope-format)
 - [Cryptanalysis workbench](#cryptanalysis-workbench)
+- [Learning platform](#learning-platform)
 - [Security model](#security-model)
 - [Getting started](#getting-started)
 - [Project structure](#project-structure)
@@ -41,7 +42,8 @@ SalaKey is an open-source, browser-based cryptography workbench. Encrypt and dec
 | --- | --- |
 | `/` | Main workbench: **Cipher**, **Hash**, and **Encode** tabs, with algorithm descriptions, security badges, verified samples, and copy/download/swap actions. |
 | `/analysis` | Client-side cryptanalysis: frequency chart, Index of Coincidence, chi-squared, periodic IC, Kasiski examination, and Caesar shift ranking. |
-| `/learn` | Primer on hashing, authenticated encryption, HMAC, key derivation, classical ciphers, and encodings, with deep links that prefill the tool. |
+| `/learn` | Learning hub: guided paths, progress tracking, lesson catalogue, and a quick-reference primer & comparison table. |
+| `/learn/[algorithm]` | Eight dedicated animated lessons (`aes-gcm`, `aes-cbc`, `vigenere`, `caesar`, `sha256`, `sha3`, `hmac`, `base64`) with step-by-step visuals, history, worked examples, flaws, modern usage, interactive playgrounds and quizzes. |
 
 Deep links work too, e.g. `/?tab=cipher&algo=aes-gcm&text=...` and `/analysis?text=...`.
 
@@ -55,7 +57,8 @@ Deep links work too, e.g. `/?tab=cipher&algo=aes-gcm&text=...` and `/analysis?te
 - **Hashing & verification:** SHA-2, **FIPS 202 SHA-3** (via Node, not Keccak), RIPEMD-160, SHA-1 and MD5; hex or Base64 output; optional HMAC; constant-time digest verification with hex/Base64 input.
 - **Encodings:** Base64, Base64URL and Hex with strict UTF-8 decoding.
 - **Helpful UX:** security status badges, per-algorithm guidance and warnings, show/hide and random key generation, Caesar slider with presets, sample payloads, live character and UTF-8 byte counts, `Ctrl`/`⌘` + `Enter` submit, copy/download/swap results, skip link, keyboard-accessible controls, and 404/error/loading states.
-- **SEO & PWA:** Next.js metadata routes (`sitemap.ts`, `robots.ts`, `manifest.ts`), OpenGraph card, JSON-LD `WebApplication`, canonical URLs, and a custom SVG/PNG/ICO brand mark.
+- **Learning platform:** animated SVG/CSS step players for all eight methods, interactive Caesar/Vigenère/Base64/HMAC playgrounds, data-driven Kasiski/IC and avalanche visuals, quizzes with local progress (`localStorage`), and suggested learning paths.
+- **SEO & PWA:** Next.js metadata routes (`sitemap.ts`, `robots.ts`, `manifest.ts`), OpenGraph card, JSON-LD `WebApplication`, `Course` and `LearningResource` schemas, canonical URLs, and a custom SVG/PNG/ICO brand mark.
 
 ---
 
@@ -122,6 +125,19 @@ Sample ciphertexts are included in `src/lib/samples.ts`.
 
 ---
 
+## Learning platform
+
+Each lesson page at `/learn/<slug>` teaches one method from first principles:
+
+- **Watch it work:** a `StepPlayer` animates the algorithm step by step using SVG diagrams, byte strips, hash bit-diff grids and CSS animations (with `prefers-reduced-motion` support). No video or third-party animation library.
+- **Full context:** when and where it began, who invented it, step-by-step mechanics, a verified worked example, advantages, flaws, known attacks, where it is used today, and a bottom-line verdict.
+- **Hands-on playgrounds:** live Caesar and Vigenère encryptors (plus a one-click Vigenère key-length/key cracker on the long verified sample), a Base64 encode/decode tool with bit grouping, and a live WebCrypto HMAC-SHA-256 verifier with a tamper toggle.
+- **Check yourself:** three-question quizzes per lesson; a perfect score records completion and quiz score in `localStorage` (`salakey:lesson-progress:v1`) and updates the progress bar on `/learn`.
+
+Lessons are statically generated via `generateStaticParams` in `src/app/learn/[algorithm]/page.tsx` and their content lives in `src/lib/lessons.ts`. All `/learn/<slug>` URLs are included in `sitemap.ts`.
+
+---
+
 ## Security model
 
 - Every crypto operation goes through a single Next.js Server Action, `runCryptoTool` in `src/app/actions.ts`, validated with `cryptoRequestSchema` (`src/lib/crypto-shared.ts`). Server Actions are public POST endpoints, so all inputs are validated, with a **250,000-character** text limit and **2,000-character** key limit; errors return structured `CryptoResponse` objects rather than throwing.
@@ -163,11 +179,14 @@ Keep `package.json` and `package-lock.json` in sync: Vercel installs with `npm c
 | `src/lib/analysis.ts` | Pure browser-safe cryptanalysis helpers (IC, chi-squared, Kasiski, periodic IC, Caesar ranking). |
 | `src/lib/samples.ts` | Verified ciphertext/plaintext/key examples shared across pages. |
 | `src/lib/site.ts` | Canonical `SITE_URL`, `SITE_NAME`, developer and GitHub constants. |
+| `src/lib/lessons.ts` | Content model for all 8 animated lessons (history, steps, worked examples, flaws, usage, quizzes, paths). |
 | `src/components/CipherForm.tsx` | Controlled UI for cipher/hash/encode tabs; calls `runCryptoTool` directly. |
 | `src/components/AnalysisTool.tsx` | Client-only frequency analysis workbench (`?text=` prefill). |
 | `src/components/CopyButton.tsx` | Clipboard copy with transient feedback. |
+| `src/components/lesson/` | `StepPlayer`, visualizers, `LessonQuiz`, `LessonProgress`, `LessonGrid`, shared visual parts. |
 | `src/app/page.tsx` | Home: hero, JSON-LD `WebApplication`, `<CipherForm />`. |
 | `src/app/analysis/page.tsx`, `src/app/learn/page.tsx` | Secondary routes with their own metadata. |
+| `src/app/learn/[algorithm]/page.tsx` | Static-generated animated lesson pages (JSON-LD `LearningResource`, quiz, prev/next). |
 | `src/app/layout.tsx` | Root metadata, OG/Twitter cards, skip link, fonts, ThemeProvider, Header/Footer. |
 | `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `manifest.ts`, `robots.ts`, `sitemap.ts` | Next.js file-convention metadata routes. |
 | `src/app/globals.css`, `tailwind.config.ts` | HSL color tokens and Tailwind theme. |

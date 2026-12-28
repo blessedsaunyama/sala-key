@@ -19,11 +19,14 @@ Canonical instructions for coding agents working on this repository. Short point
 | `src/lib/analysis.ts` | Pure browser-safe cryptanalysis helpers (IC, chi-squared, Kasiski, periodic IC, Caesar ranking). |
 | `src/lib/samples.ts` | Verified ciphertext/plaintext/key examples shared across UI pages. |
 | `src/lib/site.ts` | Canonical `SITE_URL`, `SITE_NAME`, developer/GitHub constants. |
+| `src/lib/lessons.ts` | Full content model for the 8 animated lessons (history, steps, worked examples, flaws, usage, quizzes, paths). |
 | `src/components/CipherForm.tsx` | Controlled UI for cipher/hash/encode tabs; calls `runCryptoTool` directly. |
 | `src/components/AnalysisTool.tsx` | Client-only frequency analysis workbench (URL prefill via `?text=`). |
 | `src/components/CopyButton.tsx` | Clipboard copy with transient feedback. |
+| `src/components/lesson/` | Learning platform UI: `StepPlayer`, 8 `VisualKind` visualizers (`ClassicalVisuals`, `ModernVisuals`, `HashVisuals`, `LessonVisual`), `LessonQuiz`, `LessonProgress`, `LessonGrid`, `status-badge`, `visual-parts`. |
 | `src/app/page.tsx` | Home: hero, JSON-LD `WebApplication`, `<CipherForm />`. |
 | `src/app/analysis/page.tsx`, `src/app/learn/page.tsx` | Secondary routes with their own metadata. |
+| `src/app/learn/[algorithm]/page.tsx` | Static-generated animated lesson pages for all 8 slugs (`generateStaticParams`, `generateMetadata`, JSON-LD `LearningResource`). |
 | `src/app/layout.tsx` | Root metadata (`metadataBase`, OG/Twitter, skip link), Google Fonts links, ThemeProvider, Header/Footer. |
 | `src/app/icon.svg`, `favicon.ico`, `apple-icon.png`, `manifest.ts`, `robots.ts`, `sitemap.ts` | Next.js file-convention metadata routes. |
 | `scripts/generate-icons.py` | Pillow script that regenerates all raster icons + `public/og-image.png` from the same geometry as `icon.svg`. |
@@ -41,6 +44,7 @@ Canonical instructions for coding agents working on this repository. Short point
 6. **Classical cipher behaviour:** Vigenère A–Z keyword only; only letters are shifted and only letters advance the key. Caesar shift 1–25, preserves case/punctuation. Verify sample vectors in `src/lib/samples.ts` if touching these.
 7. **Digest verification** uses `crypto.timingSafeEqual` after equal-length check; support hex and Base64.
 8. **Accessibility:** every `<main>` has `id="main-content"` (skip link target); labels are associated with inputs; Radix `RadioGroup` options use `peer` + `Label` with `peer-data-[state=checked]` rather than `has-[]`.
+9. **Lessons & animations:** lesson data lives in `src/lib/lessons.ts` and visualizers are SVG/CSS/Tailwind driven by `StepPlayer` (no video or animation library). Keep `sk-*` keyframes and `prefers-reduced-motion` handling in `src/app/globals.css`; visualizers must stay free of `node:*` imports because Next.js also renders client components during SSR. Quiz completion is stored in `localStorage` under `salakey:lesson-progress:v1`.
 
 ## Styling & icons
 

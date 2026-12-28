@@ -86,7 +86,9 @@ export function Header() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           {NAV_ITEMS.map((item) => {
-            const active = pathname === item.href;
+            const active = item.href === '/learn'
+              ? pathname === '/learn' || pathname.startsWith('/learn/')
+              : pathname === item.href;
             return (
               <Button
                 key={item.href}

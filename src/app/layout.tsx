@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Header } from '@/components/Header';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
+import { LessonProgressProvider } from '@/components/lesson/LessonProgress';
 import { Footer } from '@/components/Footer';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SITE_TAGLINE } from '@/lib/site';
 
@@ -108,10 +109,12 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <Header />
-          {children}
-          <Footer />
-          <Toaster />
+          <LessonProgressProvider>
+            <Header />
+            {children}
+            <Footer />
+            <Toaster />
+          </LessonProgressProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 
+import { LESSONS } from '@/lib/lessons';
 import { SITE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -20,8 +21,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${SITE_URL}/learn`,
       lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.8,
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
+    ...LESSONS.map((lesson) => ({
+      url: `${SITE_URL}/learn/${lesson.slug}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+    })),
   ];
 }
